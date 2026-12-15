@@ -178,7 +178,7 @@ Mission::set_current_mission_index(int32_t index, bool reset_jump_counters)
 #endif // CONFIG_NAVIGATOR_FULL_MISSION_CACHE_SIZE
 			resetMissionJumpCounter();
 
-			// Resetting the jump counters also lets the selected item run again after mission completion.
+			// An explicit reset can make a finished mission resumable.
 			_is_current_planned_mission_item_valid = isMissionValid();
 
 			if (missionItemsActive()) {
