@@ -36,6 +36,8 @@ if(CONFIG_CONTROL_ALLOCATOR_THRUST_VECTORING)
 		PRIVATE
 			ActuatorEffectivenessThrustVectoring.cpp
 			ActuatorEffectivenessThrustVectoring.hpp
+			RotorWakeEffectivenessScale.cpp
+			RotorWakeEffectivenessScale.hpp
 	)
 endif()
 
@@ -50,3 +52,7 @@ target_link_libraries(VehicleActuatorEffectiveness
 
 px4_add_functional_gtest(SRC ActuatorEffectivenessHelicopterTest.cpp LINKLIBS VehicleActuatorEffectiveness)
 px4_add_functional_gtest(SRC ActuatorEffectivenessRotorsTest.cpp LINKLIBS VehicleActuatorEffectiveness)
+
+if(CONFIG_CONTROL_ALLOCATOR_THRUST_VECTORING)
+	px4_add_functional_gtest(SRC RotorWakeEffectivenessScaleTest.cpp LINKLIBS VehicleActuatorEffectiveness)
+endif()

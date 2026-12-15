@@ -38,23 +38,9 @@ using namespace matrix;
 ActuatorEffectivenessThrustVectoring::ActuatorEffectivenessThrustVectoring(ModuleParams *parent)
 	: ModuleParams(parent),
 	  _rotors(this, ActuatorEffectivenessRotors::AxisConfiguration::FixedUpwards),
-	  _control_surfaces(this)
+	  _control_surfaces(this),
+	  _rotor_wake_scale(this, 0)
 {
-	_param_handle_mpc_thr_hover = param_find("MPC_THR_HOVER");
-	updateParams();
-}
-
-void ActuatorEffectivenessThrustVectoring::updateParams()
-{
-	ModuleParams::updateParams();
-
-	float hover_thrust = 0.f;
-
-	if ((_param_handle_mpc_thr_hover != PARAM_INVALID)
-	    && (param_get(_param_handle_mpc_thr_hover, &hover_thrust) == PX4_OK)
-	    && (hover_thrust > FLT_EPSILON)) {
-		_hover_thrust = hover_thrust;
-	}
 }
 
 bool
@@ -80,49 +66,9 @@ void ActuatorEffectivenessThrustVectoring::updateSetpoint(const matrix::Vector<f
 		int matrix_index, ActuatorVector &actuator_sp, const ActuatorVector &actuator_min,
 		const ActuatorVector &actuator_max)
 {
-	// The vanes sit in the rotor wake, so their torque scales with the wake dynamic pressure,
-	// that is with the thrust and with the square of the rotor speed.
-	// The vane torque coefficients are defined at the trim rotor speed, assumed to be the hover one.
-	updateHoverThrust();
-	float airflow_scale = -control_sp(ControlAxis::THRUST_Z) / _hover_thrust;
+	// The vane torque coefficients are defined at the trim rotor speed, assumed to be the hover one
+	const float scale = _rotor_wake_scale.update(_param_ca_tvc_rpm_trim.get(), -control_sp(ControlAxis::THRUST_Z));
 
-	const float rotor_speed_trim = _param_ca_tvc_rpm_trim.get();
-	const float rotor_speed = getRotorSpeed();
-
-	if ((rotor_speed_trim > 0.f) && PX4_ISFINITE(rotor_speed)) {
-		airflow_scale = math::sq(rotor_speed / rotor_speed_trim);
-	}
-
-	_control_surfaces.applyEffectivenessScale(math::max(airflow_scale, kMinEffectivenessScale),
-			_first_control_surface_idx, actuator_sp, _actuator_effectiveness_scale);
-}
-
-void ActuatorEffectivenessThrustVectoring::updateHoverThrust()
-{
-	hover_thrust_estimate_s hover_thrust_estimate;
-
-	if (_hover_thrust_estimate_sub.update(&hover_thrust_estimate) && hover_thrust_estimate.valid
-	    && PX4_ISFINITE(hover_thrust_estimate.hover_thrust) && (hover_thrust_estimate.hover_thrust > FLT_EPSILON)) {
-		_hover_thrust = hover_thrust_estimate.hover_thrust;
-	}
-}
-
-float ActuatorEffectivenessThrustVectoring::getRotorSpeed()
-{
-	esc_status_s esc_status;
-	const hrt_abstime now = hrt_absolute_time();
-
-	if (_esc_status_sub.copy(&esc_status) && (now < esc_status.timestamp + kEscTimeout)) {
-		for (int esc = 0; esc < math::min((int)esc_status.esc_count, MAX_NUM_ESCS); esc++) {
-			const esc_report_s &esc_report = esc_status.esc[esc];
-			const bool esc_connected = (esc_status.esc_online_flags & (1 << esc)) || (esc_report.esc_rpm != 0);
-
-			if (esc_connected && (now < esc_report.timestamp + kEscTimeout)) {
-				// Some ESCs report a signed speed, others always a positive one
-				return fabsf(static_cast<float>(esc_report.esc_rpm));
-			}
-		}
-	}
-
-	return NAN;
+	_control_surfaces.applyEffectivenessScale(scale, _first_control_surface_idx, actuator_sp,
+			_actuator_effectiveness_scale);
 }

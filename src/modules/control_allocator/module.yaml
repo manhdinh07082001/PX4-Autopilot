@@ -563,13 +563,11 @@ parameters:
         CA_TVC_RPM_TRIM:
           description:
             short: Thrust vectoring trim rotor speed
-            long: |
-              Rotor speed at which the vane torque coefficients are defined, typically the hover one.
-
-              Used by the Thrust Vectoring airframe to scale the vane deflections with the airflow,
-              which is proportional to the square of the rotor speed reported by the ESC telemetry.
-              Set to 0, or without ESC telemetry, the airflow is taken proportional to the thrust setpoint
-              divided by the hover thrust.
+            long: Rotor speed at which the vane torque coefficients are defined, typically
+              the hover one. Used by the Thrust Vectoring airframe to scale the vane deflections
+              with the airflow, which is proportional to the square of the rotor speed reported
+              by the ESC of Motor 1. Set to 0, or without ESC telemetry, the airflow is taken
+              proportional to the thrust setpoint divided by the hover thrust.
           type: float
           unit: rpm
           decimal: 0
