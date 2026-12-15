@@ -124,8 +124,8 @@ void MissionBase::updateMavlinkMission()
 
 	/* Relevant mission items updated externally*/
 	if (mission_data_changed) {
-		// An upload or selection gives Mission an item to execute if its index is in range.
-		// The last index stays in range after completion, so a fence-only update must preserve the finished state.
+		// Only a new mission or a selection gives Mission an item to run: a fence or rally point upload must not bring
+		// back a finished mission.
 		_is_current_planned_mission_item_valid = _mission.current_seq >= 0 && _mission.current_seq < _mission.count;
 #if CONFIG_NAVIGATOR_FULL_MISSION_CACHE_SIZE > 0
 		// A replacement mission or an external sequence change invalidates the join and the flown jump edge.
@@ -375,7 +375,7 @@ MissionBase::on_active()
 bool
 MissionBase::isLanding()
 {
-	// The selected item can be in the landing pattern while the vehicle is still holding outside it.
+	// Holding for a join is not landing, also when the current item is in the landing sequence.
 	if (waitingForRoute() || !hasMissionLandStart() || (_mission.current_seq <= _mission.land_start_index)
 	    || (_mission.current_seq > _mission.land_index)) {
 		return false;
@@ -923,7 +923,8 @@ MissionBase::check_mission_valid(bool forced)
 	const bool fence_ready = geofence.isReadyForPathChecks();
 	_geofence_status_sub.update();
 	const geofence_status_s &fence_status = _geofence_status_sub.get();
-	// The mission topic can announce an upload before Navigator starts loading the new fence.
+	// The mission topic can name a new geofence_id before Navigator starts loading the fence. A fence that failed to
+	// load for good is not matched, so the checker rejects the mission.
 	const bool fence_mismatch = fence_ready && (fence_status.geofence_id != _mission.geofence_id
 				    || fence_status.status != geofence_status_s::GF_STATUS_READY);
 

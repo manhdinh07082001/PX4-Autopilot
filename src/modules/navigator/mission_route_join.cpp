@@ -63,7 +63,7 @@ bool Mission::prepareRouteJoin()
 	const bool checked = _mission_check_state == MissionCheckState::Complete;
 	const bool can_join = checked && isMissionValid() && _is_current_planned_mission_item_valid;
 
-	// On entry, ground starts and missions with no executable item use normal Mission handling.
+	// On entry, Mission starts without a join on the ground, after the mission finished or if it failed its checks.
 	if (!waiting && (_land_detected_sub.get().landed || !_is_current_planned_mission_item_valid || (checked && !can_join))) {
 		return true;
 	}
@@ -73,11 +73,12 @@ bool Mission::prepareRouteJoin()
 	const bool load_finished = inputs_ready && !_route_join_inputs_ready;
 	_route_join_inputs_ready = inputs_ready;
 
-	// Retry once when the cache and matching fence are ready. A blocked path still uses the timed retry.
+	// While holding, retry every 2 s, and at once when the accepted mission, its cache and the fence become ready.
 	if (waiting && !load_finished && hrt_elapsed_time(&_last_route_join_attempt) < 2_s) {
 		return false;
 	}
 
+	// Resume with the join, or without one if MIS_ROUTE_JOIN was turned off during the hold.
 	if ((waiting && !routeJoinEnabled()) || (inputs_ready && planRouteJoin())) {
 		return true;
 	}
