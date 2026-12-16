@@ -1,0 +1,18 @@
+#!/bin/sh
+#
+# DevEBox H743 board sensors init
+#
+# TODO(DevEBox): cap nhat so bus (-b) va dia chi theo so do noi day thuc te.
+# Ban goc tu boards/matek/h743 da duoc thay bang cam bien cua du an.
+#------------------------------------------------------------------------------
+
+board_adc start
+
+# IMU ICM-20948 tren SPI (khong dung co -M: tat la ban AK09916 trong chip, xem D-002)
+icm20948 -s -b 1 -R 0 start
+
+# Barometer BMP280 tren I2C ngoai
+bmp280 -X start
+
+# La ban HMC5883L tren I2C ngoai
+hmc5883 -X start

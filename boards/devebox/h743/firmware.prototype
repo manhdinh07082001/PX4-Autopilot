@@ -1,0 +1,13 @@
+{
+    "board_id": 1013,
+    "magic": "PX4FWv1",
+    "description": "Firmware for the DevEBox STM32H743VIT6 board (port from matek/h743)",
+    "image": "",
+    "build_time": 0,
+    "summary": "DevEBoxH743",
+    "version": "0.1",
+    "image_size": 0,
+    "image_maxsize": 1966080,
+    "git_identity": "",
+    "board_revision": 0
+}
