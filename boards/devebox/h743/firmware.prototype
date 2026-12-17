@@ -1,7 +1,7 @@
 {
-    "board_id": 1013,
+    "board_id": 57000,
     "magic": "PX4FWv1",
-    "description": "Firmware for the DevEBox STM32H743VIT6 board (port from matek/h743)",
+    "description": "Firmware for the DevEBox STM32H743VIT6 board on the quadcopter carrier (port from matek/h743)",
     "image": "",
     "build_time": 0,
     "summary": "DevEBoxH743",

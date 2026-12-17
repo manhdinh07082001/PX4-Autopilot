@@ -55,15 +55,20 @@
 
 // #define FLASH_BASED_PARAMS
 
+/* Board: MCUDev DevEBox STM32H7XX_M (STM32H743VIT6, 25 MHz HSE) on a custom
+ * quadcopter carrier board. Pin assignment: quadcopter_prj
+ * hardware/01_fc_carrier/PINOUT.md (Rev A).
+ */
 
-/* LEDs are driven with push open drain to support Anode to 5V or 3.3V */
+/* LEDs
+ *
+ * The carrier only has power LEDs and the DevEBox user LED D2 (PA1) is shared
+ * with ESC output M2, so there are no software controlled status LEDs.
+ * led.c skips entries that are 0.
+ */
 
-#define GPIO_nLED_BLUE          /* PE3 */  (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_50MHz|GPIO_OUTPUT_SET|GPIO_PORTE|GPIO_PIN3)
-#define GPIO_nLED_GREEN         /* PE4 */  (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_50MHz|GPIO_OUTPUT_SET|GPIO_PORTE|GPIO_PIN4)
-
-#define BOARD_HAS_CONTROL_STATUS_LEDS   1
-#define BOARD_ARMED_STATE_LED           1 // Green LED
-#define BOARD_OVERLOAD_LED              0 // Blue LED
+#define GPIO_nLED_BLUE          0
+#define GPIO_nLED_GREEN         0
 
 
 /*
@@ -79,90 +84,66 @@
 /* Define GPIO pins used as ADC N.B. Channel numbers must match below  */
 #define PX4_ADC_GPIO  \
 	/* PC0  */  GPIO_ADC123_INP10, \
-	/* PC1  */  GPIO_ADC123_INP11, \
-	/* PA4  */  GPIO_ADC12_INP18, \
-	/* PA7  */  GPIO_ADC12_INP7, \
-	/* PC4  */  GPIO_ADC12_INP4, \
-	/* PC5  */  GPIO_ADC12_INP8
+	/* PC1  */  GPIO_ADC123_INP11
 
 /* Define Channel numbers must match above GPIO pin IN(n)*/
 #define ADC_BATTERY_VOLTAGE_CHANNEL     /* PC0  */  ADC1_CH(10)
 #define ADC_BATTERY_CURRENT_CHANNEL     /* PC1  */  ADC1_CH(11)
-#define ADC_BATTERY2_VOLTAGE_CHANNEL    /* PA4  */  ADC1_CH(18)
-#define ADC_BATTERY2_CURRENT_CHANNEL    /* PA7  */  ADC1_CH(7)
-#define ADC_AIRSPEED_IN_CHANNEL         /* PC4  */  ADC1_CH(4)
-#define ADC_RSSI_IN_CHANNEL             /* PC5  */  ADC1_CH(8)
 
 #define ADC_CHANNELS \
 	((1 << ADC_BATTERY_VOLTAGE_CHANNEL) | \
-	 (1 << ADC_BATTERY_CURRENT_CHANNEL) | \
-	 (1 << ADC_BATTERY2_VOLTAGE_CHANNEL) | \
-	 (1 << ADC_BATTERY2_CURRENT_CHANNEL) | \
-	 (1 << ADC_AIRSPEED_IN_CHANNEL) | \
-	 (1 << ADC_RSSI_IN_CHANNEL))
+	 (1 << ADC_BATTERY_CURRENT_CHANNEL))
 
 
-/* Define Battery Voltage Divider and A per V */
-#define BOARD_BATTERY1_V_DIV         (11.0f)     /* measured with the provided PM board */
-#define BOARD_BATTERY1_A_PER_V       (40.0f)
-#define BOARD_BATTERY2_V_DIV         (11.0f)     /* measured with the provided PM board */
-
-
-/* CAN Silence
- *
- * Silent mode control \ ESC Mux select
+/* Battery voltage divider and A per V.
+ * Defaults for a common analog power module; calibrate in QGroundControl
+ * (BAT1_V_DIV, BAT1_A_PER_V) once the real power module is chosen.
  */
-
-#define GPIO_CAN1_SILENT_S0  /* PD3  */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTD|GPIO_PIN3)
+#define BOARD_BATTERY1_V_DIV         (11.0f)
+#define BOARD_BATTERY1_A_PER_V       (40.0f)
 
 
 /* PWM
+ *
+ * 4 ESC outputs on TIM5 CH1..CH4 (PA0..PA3), DShot capable.
  */
-#define DIRECT_PWM_OUTPUT_CHANNELS   12
-#define DIRECT_INPUT_TIMER_CHANNELS  12
+#define DIRECT_PWM_OUTPUT_CHANNELS   4
+#define DIRECT_INPUT_TIMER_CHANNELS  4
 
 #define BOARD_HAS_PWM  DIRECT_PWM_OUTPUT_CHANNELS
 
 
-/* Spare GPIO */
-
-// #define GPIO_PG6                        /* PG6  */  (GPIO_INPUT|GPIO_PULLUP|GPIO_PORTG|GPIO_PIN6)
-// #define GPIO_PD15                       /* PD15 */  (GPIO_INPUT|GPIO_FLOAT|GPIO_PORTD|GPIO_PIN15)
-// #define GPIO_PG15                       /* PG15 */  (GPIO_INPUT|GPIO_PULLUP|GPIO_PORTG|GPIO_PIN15)
-
-
-/* Tone alarm output */
-
-#define GPIO_TONE_ALARM_IDLE    /* PA15 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTA|GPIO_PIN15)
-#define GPIO_TONE_ALARM_GPIO    /* PA15 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTA|GPIO_PIN15)
-
-// #define TONE_ALARM_TIMER        2  /* Timer 2 */
-// #define TONE_ALARM_CHANNEL      1  /* PA15 GPIO_TIM2_CH1OUT_2 */
-// #define GPIO_TONE_ALARM_IDLE    /* PA15 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTA|GPIO_PIN15)
-// #define GPIO_TONE_ALARM         GPIO_TIM2_CH1OUT_2
+/* Ultrasonic rangefinder SRF05
+ *
+ * PE5 TRIG (3.3 V out), PE6 ECHO (5 V echo through a 10k/20k divider).
+ */
+#define GPIO_ULTRASOUND_TRIGGER /* PE5 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTE|GPIO_PIN5)
+#define GPIO_ULTRASOUND_ECHO    /* PE6 */ (GPIO_INPUT|GPIO_FLOAT|GPIO_PORTE|GPIO_PIN6)
 
 
 /* USB OTG FS
  *
- * PE2  OTG_FS_VBUS VBUS sensing
+ * The DevEBox ties USB-C VBUS directly to its 5V rail, so there is no VBUS
+ * sense pin. GPIO_OTGFS_VBUS is pointed at the K1 button pin (PE3, button to
+ * GND) with the internal pull-up so board_read_VBUS_state() reports USB as
+ * present and cdcacm_autostart brings up /dev/ttyACM0. Holding K1 makes it
+ * read as "no USB".
  */
-
-#define GPIO_OTGFS_VBUS         /* PE2 */ (GPIO_INPUT|GPIO_PULLDOWN|GPIO_SPEED_100MHz|GPIO_PORTE|GPIO_PIN2)
+#define BOARD_USB_VBUS_SENSE_DISABLED   1
+#define GPIO_OTGFS_VBUS         /* PE3 */ (GPIO_INPUT|GPIO_PULLUP|GPIO_PORTE|GPIO_PIN3)
 
 
 /* High-resolution timer */
-#define HRT_TIMER               2  /* use timer8 for the HRT */
-#define HRT_TIMER_CHANNEL       1  /* use capture/compare channel 3 */
+#define HRT_TIMER               2  /* use timer2 for the HRT */
+#define HRT_TIMER_CHANNEL       1  /* use capture/compare channel 1 */
 
 
-/* RC Serial port */
+/* RC Serial port: USART6 (PC6 TX, PC7 RX), CRSF / SBUS / iBUS ... */
 #define RC_SERIAL_PORT          "/dev/ttyS4"
 #define BOARD_SUPPORTS_RC_SERIAL_PORT_OUTPUT
 
-// #define GPIO_RSSI_IN            /* PC5  */ (GPIO_INPUT|GPIO_PULLUP|GPIO_PORTC|GPIO_PIN5)
 
-
-/* SD Card */
+/* SD Card (DevEBox microSD slot on SDMMC1, no card detect) */
 #define SDIO_SLOTNO             0  /* Only one slot */
 #define SDIO_MINOR              0
 
@@ -175,17 +156,12 @@
 
 #define PX4_GPIO_INIT_LIST { \
 		PX4_ADC_GPIO, \
-		GPIO_CAN1_TX, \
-		GPIO_CAN1_RX, \
-		GPIO_CAN1_SILENT_S0, \
-		GPIO_nLED_BLUE, \
-		GPIO_nLED_GREEN, \
-		GPIO_TONE_ALARM_IDLE, \
+		GPIO_ULTRASOUND_TRIGGER, \
 	}
 
 #define BOARD_ENABLE_CONSOLE_BUFFER
 
-#define BOARD_NUM_IO_TIMERS 4
+#define BOARD_NUM_IO_TIMERS 1
 
 
 __BEGIN_DECLS
