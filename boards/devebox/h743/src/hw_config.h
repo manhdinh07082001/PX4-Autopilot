@@ -88,22 +88,24 @@
 #define BOOTLOADER_DELAY               5000
 #define INTERFACE_USB                  1
 #define INTERFACE_USB_CONFIG           "/dev/ttyACM0"
-#define BOARD_VBUS                     MK_GPIO_INPUT(GPIO_OTGFS_VBUS)
+/* No VBUS sense on DevEBox (USB-C VBUS tied to 5V): BOARD_VBUS left undefined,
+ * the bootloader falls back to the USB enumeration timeout.
+ */
 
 //#define USE_VBUS_PULL_DOWN
 #define INTERFACE_USART                1
 #define INTERFACE_USART_CONFIG         "/dev/ttyS0,57600"
-#define BOARD_TYPE                     1013
+/* Private board id (not registered with PX4/QGC), so firmware for other
+ * H743 boards (e.g. Matek H743, board id 1013, 8 MHz HSE) cannot be flashed by mistake.
+ */
+#define BOARD_TYPE                     57000
 #define _FLASH_KBYTES                  (*(uint32_t *)0x1FF1E880)
 #define BOARD_FLASH_SECTORS            (15)
 #define BOARD_FLASH_SIZE               (_FLASH_KBYTES * 1024)
 
-#define OSC_FREQ                       8
+#define OSC_FREQ                       25
 
-#define BOARD_PIN_LED_ACTIVITY         GPIO_nLED_BLUE // BLUE
-#define BOARD_PIN_LED_BOOTLOADER       GPIO_nLED_GREEN // GREEN
-#define BOARD_LED_ON                   0
-#define BOARD_LED_OFF                  1
+/* No bootloader status LEDs (DevEBox LED D2 on PA1 is ESC M2) */
 
 #define SERIAL_BREAK_DETECT_DISABLED   1
 

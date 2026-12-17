@@ -1,18 +1,21 @@
 #!/bin/sh
 #
-# DevEBox H743 board sensors init
+# DevEBox H743 (quadcopter carrier) board sensors init
 #
-# TODO(DevEBox): cap nhat so bus (-b) va dia chi theo so do noi day thuc te.
-# Ban goc tu boards/matek/h743 da duoc thay bang cam bien cua du an.
+# Pin assignment: quadcopter_prj hardware/01_fc_carrier/PINOUT.md
 #------------------------------------------------------------------------------
 
 board_adc start
 
-# IMU ICM-20948 tren SPI (khong dung co -M: tat la ban AK09916 trong chip, xem D-002)
-icm20948 -s -b 1 -R 0 start
+# IMU ICM-20948 on SPI1 (CS PA4, DRDY PC4).
+# No -M: the AK09916 magnetometer inside the ICM-20948 is not used (decision D-002),
+# the external HMC5883L on the GPS board is used instead.
+# Board mounting rotation is set later with SENS_BOARD_ROT in QGroundControl.
+icm20948 -s -b 1 start
 
-# Barometer BMP280 tren I2C ngoai
-bmp280 -X start
+# Barometer BMP280 on the internal I2C2 (PB10/PB11), address 0x76
+bmp280 -I -b 2 start
 
-# La ban HMC5883L tren I2C ngoai
-hmc5883 -X start
+# The external magnetometer (HMC5883L, or QMC5883L clones) on I2C1 (PB8/PB9)
+# is probed automatically by rc.sensors (CONFIG_COMMON_MAGNETOMETER).
+# The SRF05 rangefinder (PE5/PE6) is started by rc.sensors when SENS_EN_SR05 = 1.
