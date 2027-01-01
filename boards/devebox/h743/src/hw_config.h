@@ -100,8 +100,10 @@
  */
 #define BOARD_TYPE                     57000
 #define _FLASH_KBYTES                  (*(uint32_t *)0x1FF1E880)
-#define BOARD_FLASH_SECTORS            (15)
+/* Sector 15 holds the parameters, the bootloader must not erase it */
+#define BOARD_FLASH_SECTORS            (14)
 #define BOARD_FLASH_SIZE               (_FLASH_KBYTES * 1024)
+#define APP_RESERVATION_SIZE           (1 * 128 * 1024)
 
 #define OSC_FREQ                       25
 

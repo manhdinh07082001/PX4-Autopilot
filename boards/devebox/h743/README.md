@@ -22,11 +22,12 @@ ST-Link/SWD hoặc USB DFU).
 | Baro | BMP280 trên I2C2 nội (PB10/PB11), địa chỉ 0x76 |
 | La bàn | HMC5883L/QMC5883L trên I2C1 ngoài, chuyển sang **PB8/PB9** (PB6 dùng cho QSPI flash), tự dò bởi `rc.sensors` |
 | SPI4 ngoài | Chừa cho optical flow, CS PE11 (`COMMON_OPTICAL_FLOW` đã bật) |
-| ESC | 4 kênh TIM5 CH1–4 (PA0–PA3), PWM hoặc DShot |
-| ADC | Chỉ PC0 (điện áp pin) và PC1 (dòng) |
+| ESC | 4 kênh TIM5 CH1–4 (PA0–PA3), mặc định DShot300. Theo PCB `02_fc_board_1layer`: PA0 = FR, PA1 = FL, PA2 = RR, PA3 = RL, nên `PWM_MAIN_FUNC1..4` = Motor 1, 3, 4, 2 (`init/rc.board_defaults`) |
+| ADC | Chỉ PC0 (điện áp pin) và PC1 (dòng). PCB hiện tại chưa nối hai chân này nên `BAT1_SOURCE` mặc định là -1 (tắt) |
 | SRF05 | TRIG PE5, ECHO PE6 (`GPIO_ULTRASOUND_*`), bật bằng `SENS_EN_SR05` |
 | USB VBUS | DevEBox không có chân cảm biến VBUS: `BOARD_USB_VBUS_SENSE_DISABLED`, VBUS giả trên PE3 (nút K1) kéo lên |
 | LED | Không có LED trạng thái (LED D2 trên PA1 trùng ESC M2) |
+| Lưu tham số | Trong flash nội, sector 15 (128 KB tại `0x081E0000`), không cần FRAM hay thẻ microSD. Firmware tối đa 1792 KB |
 | Bỏ | SPI2 (OSD), SPI3, CAN/UAVCAN, tone alarm, TIM3/TIM4/TIM15, các IMU/baro của Matek |
 
 ## Cổng serial
