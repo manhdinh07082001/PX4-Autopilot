@@ -27,7 +27,7 @@ ST-Link/SWD hoặc USB DFU).
 | SRF05 | TRIG PE5, ECHO PE6 (`GPIO_ULTRASOUND_*`), bật bằng `SENS_EN_SR05` |
 | USB VBUS | DevEBox không có chân cảm biến VBUS: `BOARD_USB_VBUS_SENSE_DISABLED`, VBUS giả trên PE3 (nút K1) kéo lên |
 | LED | Không có LED trạng thái (LED D2 trên PA1 trùng ESC M2) |
-| Lưu tham số | Trên thẻ microSD (`/fs/microsd/params`), board không có FRAM. Bắt buộc gắn thẻ, nếu không mọi cấu hình mất khi khởi động lại |
+| Lưu tham số | Trong flash nội, sector 15 (128 KB tại `0x081E0000`), không cần FRAM hay thẻ microSD. Firmware tối đa 1792 KB |
 | Bỏ | SPI2 (OSD), SPI3, CAN/UAVCAN, tone alarm, TIM3/TIM4/TIM15, các IMU/baro của Matek |
 
 ## Cổng serial
