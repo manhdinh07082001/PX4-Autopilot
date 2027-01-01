@@ -138,7 +138,7 @@
 #define HRT_TIMER_CHANNEL       1  /* use capture/compare channel 1 */
 
 
-/* RC Serial port: USART6 (PC6 TX, PC7 RX), CRSF / SBUS / iBUS ... */
+/* RC Serial port: USART6, SBUS receiver on PC7 (RX). PC6 (TX) is not connected on the carrier. */
 #define RC_SERIAL_PORT          "/dev/ttyS4"
 #define BOARD_SUPPORTS_RC_SERIAL_PORT_OUTPUT
 
